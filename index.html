@@ -1,0 +1,1381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NEW YEAR FUNZONE 2027 — Celebration, Games & Rishab AI</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- jsPDF for PDF Generation -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    * { font-family: 'Inter', sans-serif; }
+    html { scroll-behavior: smooth; }
+    body { background: #07030e; color: #ffffff; overflow-x: hidden; }
+    .glass {
+      background: rgba(18, 9, 34, 0.7);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(168, 85, 247, 0.24);
+    }
+    .neon-border {
+      box-shadow: 0 0 28px rgba(168, 85, 247, 0.22), inset 0 0 18px rgba(236, 72, 153, 0.08);
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-9px); }
+    }
+    .animate-float { animation: float 4.2s ease-in-out infinite; }
+    @keyframes blink {
+      0%, 92%, 100% { transform: scaleY(1); }
+      95% { transform: scaleY(0.1); }
+    }
+    .animate-blink { transform-origin: center 92px; animation: blink 4.5s infinite; }
+    @keyframes mouthTalk {
+      0%, 100% { transform: scaleY(0.45); }
+      50% { transform: scaleY(1.28); }
+    }
+    .animate-mouth { transform-origin: center 123px; animation: mouthTalk 0.22s infinite; }
+    @media (prefers-reduced-motion: reduce) {
+      .animate-float, .animate-blink, .animate-mouth, .animate-pulse, .animate-bounce {
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="selection:bg-pink-500/40 selection:text-amber-200 relative min-h-screen">
+
+  <!-- Background Ambient Glows -->
+  <div class="fixed inset-0 pointer-events-none z-0 overflow-hidden" aria-hidden="true">
+    <div class="absolute -top-40 -left-40 w-96 h-96 bg-purple-700/25 rounded-full blur-[120px]"></div>
+    <div class="absolute top-1/3 -right-40 w-96 h-96 bg-pink-600/20 rounded-full blur-[120px]"></div>
+    <div class="absolute bottom-0 left-1/4 w-96 h-96 bg-amber-500/15 rounded-full blur-[130px]"></div>
+  </div>
+
+  <!-- Fireworks Canvas -->
+  <canvas id="fireworks-canvas" class="fixed inset-0 pointer-events-none z-10 opacity-75" aria-hidden="true"></canvas>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed top-20 right-4 z-50 px-4 py-3 rounded-xl glass border border-amber-400/50 text-sm font-medium shadow-2xl flex items-center gap-2">
+    <span class="text-amber-400">✨</span>
+    <span id="toast-text"></span>
+  </div>
+
+  <!-- ==================================================================== -->
+  <!-- NAVBAR -->
+  <!-- ==================================================================== -->
+  <header class="sticky top-0 z-40 glass border-b border-purple-500/25">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <a href="#top" class="flex items-center gap-2.5 font-extrabold text-lg sm:text-xl tracking-tight">
+        <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 via-pink-500 to-purple-600 flex items-center justify-center shadow-lg text-base">🎉</span>
+        <span class="bg-gradient-to-r from-amber-300 via-pink-300 to-purple-300 bg-clip-text text-transparent">FUNZONE 2027</span>
+      </a>
+
+      <nav class="hidden lg:flex items-center gap-6 text-sm font-medium text-gray-300">
+        <a href="#countdown" class="hover:text-amber-300 transition-colors">Countdown</a>
+        <a href="#rishab" class="hover:text-amber-300 transition-colors">Rishab AI</a>
+        <a href="#studio" class="hover:text-amber-300 transition-colors">AI Studio</a>
+        <a href="#games" class="hover:text-amber-300 transition-colors">Party Games</a>
+        <a href="#goals" class="hover:text-amber-300 transition-colors">2027 Goals</a>
+        <a href="#card" class="hover:text-amber-300 transition-colors">Greeting Card</a>
+        <a href="#wall" class="hover:text-amber-300 transition-colors">Wall</a>
+      </nav>
+
+      <div class="flex items-center gap-2">
+        <button id="toggle-fx-btn" class="px-2.5 py-1.5 rounded-lg border bg-amber-400/20 border-amber-400/50 text-amber-300 text-xs font-semibold transition-all" title="Toggle Fireworks">
+          🎆 FX On
+        </button>
+        <button id="toggle-sound-btn" class="px-2.5 py-1.5 rounded-lg border bg-white/5 border-white/10 text-gray-300 text-xs font-semibold transition-all" title="Toggle Sound">
+          🔇 Sound
+        </button>
+        <button id="mobile-menu-btn" class="lg:hidden p-2 rounded-lg bg-white/5 border border-white/10 text-gray-200" aria-label="Toggle Menu">
+          ☰
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Menu -->
+    <div id="mobile-menu" class="hidden lg:hidden glass border-t border-purple-500/20 px-4 py-4 flex flex-col gap-3 text-sm">
+      <a href="#countdown" class="mobile-link text-gray-200 hover:text-amber-300 py-1">Countdown</a>
+      <a href="#rishab" class="mobile-link text-gray-200 hover:text-amber-300 py-1">Rishab AI</a>
+      <a href="#studio" class="mobile-link text-gray-200 hover:text-amber-300 py-1">AI Studio</a>
+      <a href="#games" class="mobile-link text-gray-200 hover:text-amber-300 py-1">Party Games</a>
+      <a href="#goals" class="mobile-link text-gray-200 hover:text-amber-300 py-1">2027 Goals</a>
+      <a href="#card" class="mobile-link text-gray-200 hover:text-amber-300 py-1">Greeting Card</a>
+      <a href="#wall" class="mobile-link text-gray-200 hover:text-amber-300 py-1">Celebration Wall</a>
+    </div>
+  </header>
+
+  <main id="top" class="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-24 pb-24">
+
+    <!-- ================================================================== -->
+    <!-- HERO SECTION -->
+    <!-- ================================================================== -->
+    <section class="pt-12 sm:pt-20 text-center flex flex-col items-center">
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-purple-500/20 border border-amber-400/40 text-amber-300 text-xs sm:text-sm font-semibold mb-6">
+        <span>✨</span>
+        <span>The Ultimate Digital New Year Celebration</span>
+      </div>
+
+      <h1 class="text-4xl sm:text-6xl lg:text-7xl font-black tracking-tight leading-tight max-w-4xl">
+        <span class="bg-gradient-to-r from-amber-300 via-yellow-200 to-amber-500 bg-clip-text text-transparent">NEW YEAR</span><br class="hidden sm:inline" />
+        <span class="bg-gradient-to-r from-purple-400 via-pink-400 to-blue-400 bg-clip-text text-transparent">FUNZONE 2027</span>
+      </h1>
+
+      <p class="mt-5 text-gray-300 text-base sm:text-lg max-w-2xl leading-relaxed">
+        Celebrate 2027 with live fireworks, party games, AI image generation, PDF creator, your personal goals tracker, and deep voice chats with <span class="text-amber-300 font-bold">Rishab Sharma</span>!
+      </p>
+
+      <div class="mt-8 flex flex-wrap items-center justify-center gap-4">
+        <a href="#rishab" class="px-7 py-3.5 rounded-xl bg-gradient-to-r from-purple-600 via-pink-600 to-amber-500 hover:brightness-110 font-bold text-white shadow-[0_0_25px_rgba(236,72,153,0.45)] transition-all">
+          💬 Talk to Rishab AI
+        </a>
+        <a href="#games" class="px-7 py-3.5 rounded-xl glass border border-amber-400/40 hover:bg-white/10 font-semibold text-amber-200 transition-all">
+          🎮 Play Party Games
+        </a>
+      </div>
+
+      <div class="mt-10 glass rounded-full px-5 py-2.5 flex items-center gap-3 max-w-xl text-xs sm:text-sm text-purple-200">
+        <span class="text-amber-400 shrink-0">❝</span>
+        <span id="quote-text" class="truncate sm:whitespace-normal">New year, new dreams, unstoppable energy! Make 2027 your best chapter.</span>
+        <button id="next-quote-btn" class="text-amber-300 hover:text-amber-200 shrink-0" title="Next Quote">↻</button>
+      </div>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- LIVE COUNTDOWN SECTION -->
+    <!-- ================================================================== -->
+    <section id="countdown" class="scroll-mt-24">
+      <div class="glass neon-border rounded-3xl p-6 sm:p-10 text-center">
+        <div id="countdown-active">
+          <h2 class="text-2xl sm:text-3xl font-extrabold mb-2 bg-gradient-to-r from-amber-300 to-pink-300 bg-clip-text text-transparent">
+            Live Countdown to 2027
+          </h2>
+          <p class="text-gray-400 text-sm mb-8">Synced to your local timezone</p>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 max-w-3xl mx-auto">
+            <div class="rounded-2xl bg-black/50 border border-amber-400/30 p-5 flex flex-col items-center">
+              <span id="cd-days" class="text-4xl sm:text-5xl font-black tabular-nums bg-gradient-to-b from-amber-200 to-amber-500 bg-clip-text text-transparent">00</span>
+              <span class="mt-1 text-xs uppercase tracking-widest text-purple-300 font-semibold">Days</span>
+            </div>
+            <div class="rounded-2xl bg-black/50 border border-amber-400/30 p-5 flex flex-col items-center">
+              <span id="cd-hours" class="text-4xl sm:text-5xl font-black tabular-nums bg-gradient-to-b from-amber-200 to-amber-500 bg-clip-text text-transparent">00</span>
+              <span class="mt-1 text-xs uppercase tracking-widest text-purple-300 font-semibold">Hours</span>
+            </div>
+            <div class="rounded-2xl bg-black/50 border border-amber-400/30 p-5 flex flex-col items-center">
+              <span id="cd-minutes" class="text-4xl sm:text-5xl font-black tabular-nums bg-gradient-to-b from-amber-200 to-amber-500 bg-clip-text text-transparent">00</span>
+              <span class="mt-1 text-xs uppercase tracking-widest text-purple-300 font-semibold">Minutes</span>
+            </div>
+            <div class="rounded-2xl bg-black/50 border border-amber-400/30 p-5 flex flex-col items-center">
+              <span id="cd-seconds" class="text-4xl sm:text-5xl font-black tabular-nums bg-gradient-to-b from-amber-200 to-amber-500 bg-clip-text text-transparent">00</span>
+              <span class="mt-1 text-xs uppercase tracking-widest text-purple-300 font-semibold">Seconds</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="countdown-celebration" class="hidden py-8 space-y-4">
+          <div class="text-5xl sm:text-7xl animate-bounce">🎉🎆🥂</div>
+          <h2 class="text-3xl sm:text-6xl font-black bg-gradient-to-r from-amber-300 via-pink-400 to-purple-400 bg-clip-text text-transparent">
+            HAPPY NEW YEAR 2027!
+          </h2>
+          <p class="text-gray-300 text-base sm:text-lg max-w-xl mx-auto">
+            Cheers to new beginnings, unstoppable joy, and unforgettable memories!
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- MAIN FEATURE: AI BOY – RISHAB SHARMA (FULL-BODY 18YO + GEMINI AI) -->
+    <!-- ================================================================== -->
+    <section id="rishab" class="scroll-mt-24">
+      <div class="text-center mb-10">
+        <h2 class="text-3xl sm:text-4xl font-black bg-gradient-to-r from-purple-300 via-pink-300 to-amber-300 bg-clip-text text-transparent">
+          Meet Rishab Sharma — Your AI Buddy 🤖✨
+        </h2>
+        <p class="text-gray-400 mt-2 text-sm sm:text-base">
+          Ask anything in Hindi or English — coding, math, science, or New Year fun! Speaks with Indian male voice priority.
+        </p>
+      </div>
+
+      <div class="grid lg:grid-cols-12 gap-8 items-stretch">
+        <!-- Character Stage -->
+        <div class="lg:col-span-5 glass neon-border rounded-3xl p-6 flex flex-col items-center justify-center relative">
+          <div id="avatar-aura" class="absolute top-12 w-72 h-72 rounded-full blur-3xl bg-purple-600/25 transition-all duration-500"></div>
+
+          <div id="avatar-wrapper" class="relative z-10 animate-float transition-transform duration-500">
+            <svg viewBox="0 0 320 500" class="w-56 sm:w-64 lg:w-72 h-auto drop-shadow-[0_24px_40px_rgba(168,85,247,0.45)]" role="img" aria-label="Rishab Sharma full-body animated 18-year-old AI boy">
+              <defs>
+                <linearGradient id="hoodieGrad" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#1e1535" />
+                  <stop offset="50%" stop-color="#3b1d6a" />
+                  <stop offset="100%" stop-color="#140c24" />
+                </linearGradient>
+                <linearGradient id="hoodieAccent" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#9333ea" />
+                  <stop offset="50%" stop-color="#ec4899" />
+                  <stop offset="100%" stop-color="#facc15" />
+                </linearGradient>
+                <linearGradient id="skinGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#f0bd93" />
+                  <stop offset="100%" stop-color="#d89b6d" />
+                </linearGradient>
+                <linearGradient id="hairGrad" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#1c162b" />
+                  <stop offset="100%" stop-color="#090710" />
+                </linearGradient>
+                <linearGradient id="joggerGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#1f2438" />
+                  <stop offset="100%" stop-color="#0e101c" />
+                </linearGradient>
+                <radialGradient id="floorGlow" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="rgba(168,85,247,0.55)" />
+                  <stop offset="60%" stop-color="rgba(236,72,153,0.2)" />
+                  <stop offset="100%" stop-color="rgba(0,0,0,0)" />
+                </radialGradient>
+              </defs>
+
+              <!-- Floor Platform -->
+              <ellipse cx="160" cy="466" rx="115" ry="22" fill="url(#floorGlow)" />
+              <ellipse cx="160" cy="466" rx="92" ry="15" fill="rgba(10,5,20,0.85)" stroke="url(#hoodieAccent)" stroke-width="2.5" />
+
+              <!-- Listening Rings -->
+              <g id="avatar-listen-rings" class="hidden animate-pulse">
+                <circle cx="160" cy="96" r="66" fill="none" stroke="#ec4899" stroke-width="2" opacity="0.55" />
+                <circle cx="160" cy="96" r="78" fill="none" stroke="#a855f7" stroke-width="1.5" opacity="0.35" />
+              </g>
+
+              <!-- Cargo Joggers -->
+              <path d="M124 295 L156 295 L150 422 L120 422 Z" fill="url(#joggerGrad)" stroke="#312e81" stroke-width="1.5" />
+              <path d="M164 295 L196 295 L200 422 L170 422 Z" fill="url(#joggerGrad)" stroke="#312e81" stroke-width="1.5" />
+              <rect x="116" y="340" width="14" height="30" rx="4" fill="#171b2b" stroke="#6366f1" stroke-width="1" />
+              <rect x="190" y="340" width="14" height="30" rx="4" fill="#171b2b" stroke="#6366f1" stroke-width="1" />
+
+              <!-- Sneakers -->
+              <path d="M112 424 L152 424 L154 446 C154 452, 148 456, 138 456 L104 456 C96 456, 94 448, 98 442 Z" fill="#f8fafc" stroke="#1e1b2e" stroke-width="1.5" />
+              <path d="M96 447 L153 447 L153 455 L98 455 Z" fill="#a855f7" />
+              <path d="M168 424 L208 424 L222 442 C226 448, 224 456, 216 456 L182 456 C172 456, 166 452, 166 446 Z" fill="#f8fafc" stroke="#1e1b2e" stroke-width="1.5" />
+              <path d="M167 447 L224 447 L222 455 L167 455 Z" fill="#ec4899" />
+
+              <!-- Hoodie Torso -->
+              <path d="M104 176 C112 162, 208 162, 216 176 L222 298 C222 306, 212 312, 160 312 C108 312, 98 306, 98 298 Z" fill="url(#hoodieGrad)" stroke="url(#hoodieAccent)" stroke-width="2.5" />
+              <path d="M126 164 C138 192, 182 192, 194 164" fill="none" stroke="#7c3aed" stroke-width="10" stroke-linecap="round" />
+              <path d="M142 182 L140 226" stroke="#fde047" stroke-width="3.5" stroke-linecap="round" />
+              <path d="M178 182 L180 226" stroke="#fde047" stroke-width="3.5" stroke-linecap="round" />
+              <rect x="135" y="204" width="50" height="22" rx="6" fill="rgba(0,0,0,0.45)" stroke="#facc15" stroke-width="1.2" />
+              <text x="160" y="219" text-anchor="middle" fill="#fde047" font-size="11" font-weight="bold" letter-spacing="1">2027</text>
+
+              <!-- Arms -->
+              <g id="avatar-left-arm" style="transform-origin: 108px 186px; transition: transform 0.35s ease;">
+                <path d="M108 176 L80 250 L98 258 L120 198 Z" fill="url(#hoodieGrad)" stroke="#9333ea" stroke-width="1.5" />
+                <circle cx="88" cy="256" r="10" fill="url(#skinGrad)" />
+              </g>
+              <g id="avatar-right-arm" style="transform-origin: 212px 186px; transition: transform 0.35s ease;">
+                <path d="M212 176 L240 250 L222 258 L200 198 Z" fill="url(#hoodieGrad)" stroke="#ec4899" stroke-width="1.5" />
+                <circle cx="232" cy="256" r="10" fill="url(#skinGrad)" />
+              </g>
+
+              <!-- Head & Hair -->
+              <rect x="145" y="138" width="30" height="32" rx="10" fill="url(#skinGrad)" />
+              <ellipse cx="111" cy="96" rx="9" ry="14" fill="#d89b6d" />
+              <ellipse cx="209" cy="96" rx="9" ry="14" fill="#d89b6d" />
+              <rect x="114" y="42" width="92" height="106" rx="44" fill="url(#skinGrad)" />
+              <path d="M110 88 C106 36, 138 18, 162 20 C192 22, 214 44, 210 88 C202 64, 188 54, 174 52 C158 48, 146 58, 132 54 C120 50, 114 68, 110 88 Z" fill="url(#hairGrad)" />
+              <path d="M124 34 C142 12, 176 12, 198 32 C180 34, 158 28, 140 36 Z" fill="#2d234a" />
+
+              <!-- Eyebrows & Eyes -->
+              <path d="M130 76 Q140 71 150 76" stroke="#1e1b2e" stroke-width="3.5" stroke-linecap="round" fill="none" />
+              <path d="M170 76 Q180 71 190 76" stroke="#1e1b2e" stroke-width="3.5" stroke-linecap="round" fill="none" />
+              <g class="animate-blink">
+                <ellipse cx="140" cy="92" rx="7.5" ry="9" fill="#ffffff" />
+                <circle cx="140" cy="92" r="4.5" fill="#1e1b2e" />
+                <circle cx="142" cy="89" r="1.6" fill="#ffffff" />
+              </g>
+              <g class="animate-blink">
+                <ellipse cx="180" cy="92" rx="7.5" ry="9" fill="#ffffff" />
+                <circle cx="180" cy="92" r="4.5" fill="#1e1b2e" />
+                <circle cx="182" cy="89" r="1.6" fill="#ffffff" />
+              </g>
+              <path d="M159 97 Q163 104 157 107" stroke="#c3875b" stroke-width="2.2" stroke-linecap="round" fill="none" />
+
+              <!-- Mouth -->
+              <path id="avatar-mouth-idle" d="M145 118 Q160 131 175 118" stroke="#7c2d12" stroke-width="3.5" stroke-linecap="round" fill="none" />
+              <ellipse id="avatar-mouth-talk" class="hidden animate-mouth" cx="160" cy="123" rx="11" ry="7.5" fill="#991b1b" />
+
+              <!-- Papa ji Crown -->
+              <g id="avatar-crown" class="hidden" transform="translate(132, 0) scale(0.8)">
+                <path d="M10 26 L18 6 L35 18 L52 6 L60 26 Z" fill="#facc15" stroke="#fef08a" stroke-width="1.5" />
+                <circle cx="35" cy="16" r="3" fill="#ec4899" />
+              </g>
+            </svg>
+          </div>
+
+          <div class="relative z-10 -mt-2 px-4 py-1.5 rounded-full bg-black/75 border border-purple-500/40 text-xs sm:text-sm font-medium flex items-center gap-2">
+            <span id="status-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+            <span id="status-label" class="text-purple-100">18yo AI Buddy • Ready</span>
+          </div>
+
+          <h3 class="mt-2.5 text-xl font-extrabold bg-gradient-to-r from-amber-300 via-pink-400 to-purple-400 bg-clip-text text-transparent">Rishab Sharma</h3>
+          <p class="text-xs text-gray-400 text-center max-w-xs">Deep Problem-Solving Gemini AI • Hindi & English</p>
+
+          <div class="mt-5 flex flex-wrap justify-center gap-2">
+            <button class="quick-prompt text-xs px-3 py-1.5 rounded-full bg-purple-500/20 hover:bg-purple-500/35 border border-purple-400/30 text-purple-100">My name is Ritesh Kumar Singh</button>
+            <button class="quick-prompt text-xs px-3 py-1.5 rounded-full bg-purple-500/20 hover:bg-purple-500/35 border border-purple-400/30 text-purple-100">Explain quantum computing simply</button>
+            <button class="quick-prompt text-xs px-3 py-1.5 rounded-full bg-purple-500/20 hover:bg-purple-500/35 border border-purple-400/30 text-purple-100">Python calculator code do</button>
+          </div>
+        </div>
+
+        <!-- Chat Interface -->
+        <div class="lg:col-span-7 glass neon-border rounded-3xl flex flex-col h-[600px] overflow-hidden">
+          <!-- Header -->
+          <div class="px-4 py-3 border-b border-purple-500/25 flex flex-wrap items-center justify-between gap-2 bg-black/30">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+              <span id="chat-header-name" class="font-bold text-sm text-purple-100">Rishab AI</span>
+              <span class="hidden sm:inline-block text-[10px] px-2 py-0.5 rounded-full bg-blue-500/20 border border-blue-400/30 text-blue-300 font-semibold">Gemini 3 Flash</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button id="stop-speech-btn" class="hidden px-2.5 py-1.5 rounded-lg text-xs font-medium bg-rose-500/20 border border-rose-400/40 text-rose-300">■ Stop</button>
+              <button id="toggle-voice-btn" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-amber-400/20 border border-amber-400/40 text-amber-300" title="Toggle Rishab's voice">🔊 Voice On</button>
+              <button id="toggle-settings-btn" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white/5 border border-white/10 text-gray-300 hover:bg-white/10" title="Voice & API Settings">⚙️</button>
+              <button id="new-chat-btn" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white/5 border border-white/10 text-gray-200 hover:bg-white/10" title="New Chat">↻ New</button>
+            </div>
+          </div>
+
+          <!-- Settings Drawer -->
+          <div id="settings-drawer" class="hidden px-4 py-3 bg-black/60 border-b border-purple-500/25 space-y-3 text-xs">
+            <div class="grid sm:grid-cols-2 gap-3">
+              <div>
+                <label class="text-amber-300 font-semibold block mb-1">Language Mode</label>
+                <select id="voice-lang-select" class="w-full bg-[#130a24] border border-purple-500/30 rounded-lg px-2 py-1.5 text-gray-200">
+                  <option value="auto">Auto (Hindi / English / Hinglish)</option>
+                  <option value="hi-IN">हिन्दी (hi-IN)</option>
+                  <option value="en-IN">Indian English (en-IN)</option>
+                </select>
+              </div>
+              <div>
+                <label class="text-amber-300 font-semibold block mb-1">Browser Voice (Indian Male Priority)</label>
+                <select id="voice-select" class="w-full bg-[#130a24] border border-purple-500/30 rounded-lg px-2 py-1.5 text-gray-200">
+                  <option value="">Auto (Best Indian Male Voice)</option>
+                </select>
+              </div>
+            </div>
+            <div class="grid sm:grid-cols-2 gap-3">
+              <div>
+                <label class="text-gray-300 flex justify-between mb-1">
+                  <span>Speech Speed</span>
+                  <span id="speed-label" class="text-amber-300 font-bold">1.00x</span>
+                </label>
+                <input id="speed-range" type="range" min="0.85" max="1.25" step="0.05" value="1.0" class="w-full accent-amber-400" />
+              </div>
+              <div>
+                <label class="text-gray-300 block mb-1">Gemini API Key (Optional outside Preview)</label>
+                <input id="api-key-input" type="password" placeholder="Paste GEMINI_API_KEY here..." class="w-full bg-[#130a24] border border-purple-500/30 rounded-lg px-2.5 py-1.5 text-gray-200 placeholder-gray-500" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Status Bar -->
+          <div class="px-4 py-1.5 bg-black/40 border-b border-white/5 flex items-center justify-between text-[11px] text-gray-300">
+            <span id="chat-status-bar">Ready to talk</span>
+            <span class="text-gray-400">Browser TTS Fallback (Indian Male Priority)</span>
+          </div>
+
+          <!-- Messages -->
+          <div id="chat-messages" class="flex-1 overflow-y-auto p-4 space-y-3.5"></div>
+
+          <!-- Voice Error -->
+          <div id="voice-error" class="hidden mx-4 mb-2 px-3 py-2 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-200 text-xs flex items-center justify-between gap-2">
+            <span id="voice-error-text"></span>
+            <button id="dismiss-voice-error" class="text-rose-300 font-bold">✕</button>
+          </div>
+
+          <!-- Input -->
+          <form id="chat-form" class="p-3 sm:p-4 bg-black/40 border-t border-purple-500/25 flex items-center gap-2">
+            <button id="mic-btn" type="button" class="p-3 rounded-xl border bg-purple-500/20 hover:bg-purple-500/35 border-purple-400/40 text-purple-200 shrink-0 transition-all" title="Speak with microphone">
+              🎤
+            </button>
+            <input id="chat-input" type="text" placeholder="Ask anything in Hindi or English..." class="flex-1 bg-black/50 border border-purple-500/30 rounded-xl px-4 py-3 text-sm text-white placeholder-gray-400 focus:outline-none focus:border-amber-400" />
+            <button type="submit" class="px-4 py-3 rounded-xl bg-gradient-to-r from-amber-500 to-pink-500 hover:brightness-110 text-white font-bold text-sm shrink-0">
+              Send
+            </button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- AI STUDIO: IMAGE GENERATOR, PDF CREATOR & SMART EXPORTS -->
+    <!-- ================================================================== -->
+    <section id="studio" class="scroll-mt-24">
+      <div class="text-center mb-10">
+        <h2 class="text-3xl sm:text-4xl font-black bg-gradient-to-r from-blue-300 via-purple-300 to-amber-300 bg-clip-text text-transparent">
+          AI Studio: Images & PDFs 🎨📄
+        </h2>
+        <p class="text-gray-400 mt-2 text-sm sm:text-base">
+          Generate custom AI artwork, export your 2027 goals or chat as a polished PDF, and back up your data!
+        </p>
+      </div>
+
+      <div class="grid lg:grid-cols-2 gap-6">
+        <!-- AI Image Generator -->
+        <div class="glass neon-border rounded-3xl p-6 space-y-4">
+          <h3 class="text-lg font-extrabold text-pink-300">🎨 Gemini AI Image Generator</h3>
+          <textarea id="img-prompt" rows="2" placeholder="Describe the image you want to create..." class="w-full bg-black/40 border border-purple-500/30 rounded-xl px-4 py-3 text-sm text-white placeholder-gray-400 focus:outline-none focus:border-amber-400">Futuristic neon New Year 2027 fireworks over a glowing city skyline</textarea>
+          <div class="flex flex-wrap gap-2">
+            <button id="generate-img-btn" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-pink-600 to-purple-600 hover:brightness-110 font-bold text-sm">
+              ✨ Generate Image
+            </button>
+            <button id="download-img-btn" class="hidden px-5 py-2.5 rounded-xl glass border border-amber-400/40 text-amber-200 font-semibold text-sm">
+              ⬇ Download PNG
+            </button>
+          </div>
+          <div id="img-result-box" class="min-h-[200px] rounded-2xl bg-black/40 border border-white/10 flex items-center justify-center overflow-hidden p-3 text-sm text-gray-400">
+            Your generated image will appear here.
+          </div>
+        </div>
+
+        <!-- PDF Creator & Smart Exports -->
+        <div class="glass neon-border rounded-3xl p-6 space-y-4 flex flex-col justify-between">
+          <div class="space-y-4">
+            <h3 class="text-lg font-extrabold text-amber-300">📄 PDF Creator & Smart Exports</h3>
+            <input id="pdf-title" type="text" value="My New Year 2027 Plan" placeholder="PDF Title..." class="w-full bg-black/40 border border-purple-500/30 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-amber-400" />
+            <textarea id="pdf-body" rows="4" placeholder="Write custom notes for your PDF document..." class="w-full bg-black/40 border border-purple-500/30 rounded-xl px-4 py-3 text-sm text-white placeholder-gray-400 focus:outline-none focus:border-amber-400">1. Learn a high-income skill in 2027.
+2. Stay consistent with health and fitness.
+3. Build exciting projects and celebrate every win!</textarea>
+          </div>
+
+          <div class="grid sm:grid-cols-2 gap-2.5 pt-2">
+            <button id="export-custom-pdf-btn" class="py-2.5 px-4 rounded-xl bg-gradient-to-r from-amber-500 to-pink-500 hover:brightness-110 font-bold text-xs sm:text-sm">
+              📄 Export Custom PDF
+            </button>
+            <button id="export-goals-pdf-btn" class="py-2.5 px-4 rounded-xl bg-purple-600/80 hover:bg-purple-600 font-bold text-xs sm:text-sm">
+              🎯 Goals to PDF
+            </button>
+            <button id="export-chat-pdf-btn" class="py-2.5 px-4 rounded-xl bg-blue-600/80 hover:bg-blue-600 font-bold text-xs sm:text-sm">
+              💬 Chat to PDF
+            </button>
+            <button id="export-chat-txt-btn" class="py-2.5 px-4 rounded-xl glass border border-white/15 hover:bg-white/10 font-semibold text-xs sm:text-sm">
+              📝 Backup Chat (.TXT)
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- PARTY GAMES DASHBOARD -->
+    <!-- ================================================================== -->
+    <section id="games" class="scroll-mt-24">
+      <div class="text-center mb-10">
+        <h2 class="text-3xl sm:text-4xl font-black bg-gradient-to-r from-amber-300 via-pink-400 to-purple-400 bg-clip-text text-transparent">
+          Party Games Zone 🎮🎉
+        </h2>
+        <p class="text-gray-400 mt-2 text-sm sm:text-base">
+          Spin the wheel, crack desi jokes, open mystery boxes, and take the 2027 quiz!
+        </p>
+      </div>
+
+      <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- A. Lucky Spin Wheel -->
+        <div class="glass neon-border rounded-3xl p-6 flex flex-col items-center justify-between text-center">
+          <h3 class="text-lg font-extrabold text-amber-300 mb-4">🎡 Lucky Spin Wheel</h3>
+          <div class="relative w-44 h-44 flex items-center justify-center my-2">
+            <div class="absolute -top-2 z-20 w-0 h-0 border-l-[10px] border-l-transparent border-r-[10px] border-r-transparent border-t-[16px] border-t-amber-400"></div>
+            <div id="spin-wheel" class="w-40 h-40 rounded-full border-4 border-amber-400/70 shadow-2xl" style="transition: transform 3.5s cubic-bezier(0.17, 0.67, 0.12, 0.99); background: conic-gradient(#9333ea 0deg 60deg, #ec4899 60deg 120deg, #f59e0b 120deg 180deg, #3b82f6 180deg 240deg, #10b981 240deg 300deg, #8b5cf6 300deg 360deg);"></div>
+            <div class="absolute w-10 h-10 rounded-full bg-[#0b0418] border-2 border-amber-300 flex items-center justify-center text-xs font-black text-amber-300">27</div>
+          </div>
+          <button id="spin-btn" class="mt-4 px-6 py-2.5 rounded-xl bg-gradient-to-r from-purple-600 to-pink-600 hover:brightness-110 font-bold text-sm">Spin Now</button>
+          <p id="spin-result" class="hidden mt-3 text-xs text-amber-200 bg-amber-400/10 border border-amber-400/30 rounded-xl px-3 py-2"></p>
+        </div>
+
+        <!-- B. Joke Machine -->
+        <div class="glass neon-border rounded-3xl p-6 flex flex-col justify-between text-center">
+          <h3 class="text-lg font-extrabold text-pink-300">😂 Joke Machine</h3>
+          <div class="my-5 space-y-3 bg-black/40 rounded-2xl p-4 border border-white/10 min-h-[120px] flex flex-col justify-center">
+            <p id="joke-setup" class="text-sm font-semibold text-purple-100"></p>
+            <p id="joke-punchline" class="text-sm text-amber-300 font-medium"></p>
+          </div>
+          <button id="next-joke-btn" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-pink-600 to-amber-500 hover:brightness-110 font-bold text-sm">Next Joke ↻</button>
+        </div>
+
+        <!-- C. Mystery Surprise Box -->
+        <div class="glass neon-border rounded-3xl p-6 flex flex-col justify-between text-center">
+          <h3 class="text-lg font-extrabold text-purple-300">🎁 Mystery Surprise Box</h3>
+          <div id="surprise-display" class="my-5 flex flex-col items-center justify-center min-h-[120px]">
+            <div class="text-6xl animate-bounce">🎁</div>
+          </div>
+          <button id="surprise-btn" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-purple-600 hover:brightness-110 font-bold text-sm">Open Gift Box</button>
+        </div>
+
+        <!-- D. Fun Challenge -->
+        <div class="glass neon-border rounded-3xl p-6 flex flex-col justify-between text-center">
+          <h3 class="text-lg font-extrabold text-blue-300">🔥 Fun Challenge</h3>
+          <p id="challenge-text" class="my-5 text-sm text-purple-100 bg-black/40 rounded-2xl p-4 border border-blue-400/20"></p>
+          <button id="challenge-btn" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-purple-600 hover:brightness-110 font-bold text-sm">New Challenge ↻</button>
+        </div>
+
+        <!-- E. New Year Quiz -->
+        <div class="glass neon-border rounded-3xl p-6 flex flex-col justify-between md:col-span-2">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-lg font-extrabold text-emerald-300">🏆 New Year 2027 Quiz</h3>
+            <span id="quiz-score-badge" class="text-xs px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-200 font-semibold">Score: 0/4</span>
+          </div>
+          <div id="quiz-container" class="space-y-3"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- 2027 GOALS TRACKER -->
+    <!-- ================================================================== -->
+    <section id="goals" class="scroll-mt-24">
+      <div class="glass neon-border rounded-3xl p-6 sm:p-10">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+          <div>
+            <h2 class="text-2xl sm:text-3xl font-black bg-gradient-to-r from-amber-300 to-pink-300 bg-clip-text text-transparent">🎯 My 2027 Goals Tracker</h2>
+            <p class="text-xs sm:text-sm text-gray-400 mt-1">Saved automatically in your browser. No login required!</p>
+          </div>
+          <button id="clear-goals-btn" class="text-xs px-3 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 self-start sm:self-auto">Clear All</button>
+        </div>
+
+        <div class="mb-6">
+          <div class="flex justify-between text-xs text-gray-300 mb-1.5">
+            <span>Progress</span>
+            <span id="goals-progress-text" class="font-bold text-amber-300">0/0 completed (0%)</span>
+          </div>
+          <div class="w-full h-3 rounded-full bg-black/50 overflow-hidden border border-white/10">
+            <div id="goals-progress-bar" class="h-full bg-gradient-to-r from-purple-500 via-pink-500 to-amber-400 transition-all duration-500" style="width: 0%;"></div>
+          </div>
+        </div>
+
+        <form id="goal-form" class="flex gap-2 mb-6">
+          <input id="goal-input" type="text" placeholder="Write a goal for 2027..." class="flex-1 bg-black/40 border border-purple-500/30 rounded-xl px-4 py-3 text-sm text-white placeholder-gray-400 focus:outline-none focus:border-amber-400" />
+          <button type="submit" class="px-5 py-3 rounded-xl bg-gradient-to-r from-amber-500 to-pink-500 hover:brightness-110 font-bold text-sm shrink-0">+ Add</button>
+        </form>
+
+        <ul id="goals-list" class="space-y-2.5"></ul>
+      </div>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- SHAREABLE GREETING CARD GENERATOR -->
+    <!-- ================================================================== -->
+    <section id="card" class="scroll-mt-24">
+      <div class="text-center mb-8">
+        <h2 class="text-3xl sm:text-4xl font-black bg-gradient-to-r from-amber-300 via-yellow-200 to-pink-400 bg-clip-text text-transparent">
+          Shareable Greeting Card Generator 💌
+        </h2>
+        <p class="text-gray-400 mt-2 text-sm sm:text-base">Personalize, download as PNG, and share with friends!</p>
+      </div>
+
+      <div class="grid lg:grid-cols-2 gap-8 items-center">
+        <div class="glass neon-border rounded-3xl p-6 sm:p-8 space-y-5">
+          <div>
+            <label class="block text-xs font-semibold text-amber-300 uppercase tracking-wider mb-1.5">Your Name</label>
+            <input id="card-name-input" type="text" placeholder="Enter your name..." class="w-full bg-black/40 border border-purple-500/30 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-amber-400" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-amber-300 uppercase tracking-wider mb-1.5">Your Message</label>
+            <textarea id="card-msg-input" rows="3" class="w-full bg-black/40 border border-purple-500/30 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-amber-400">Wishing you a dazzling, joyful, and successful New Year 2027!</textarea>
+          </div>
+          <div class="flex flex-wrap gap-3 pt-2">
+            <button id="download-card-btn" class="flex-1 py-3 px-4 rounded-xl bg-gradient-to-r from-amber-500 to-pink-500 hover:brightness-110 font-bold text-sm">⬇ Download PNG</button>
+            <button id="share-card-btn" class="py-3 px-5 rounded-xl glass border border-amber-400/40 hover:bg-white/10 font-semibold text-sm text-amber-200">Share / Copy</button>
+          </div>
+        </div>
+
+        <div class="rounded-3xl p-[3px] bg-gradient-to-br from-amber-400 via-pink-500 to-purple-600 shadow-[0_0_40px_rgba(250,204,21,0.2)]">
+          <div class="rounded-[22px] bg-gradient-to-br from-[#0b0418] via-[#1c0a33] to-[#09090b] p-8 sm:p-10 text-center space-y-5">
+            <div class="text-xs tracking-[0.25em] uppercase text-amber-300 font-bold">✨ New Year FunZone 2027 ✨</div>
+            <h3 class="text-3xl sm:text-4xl font-black bg-gradient-to-r from-amber-300 via-pink-300 to-purple-300 bg-clip-text text-transparent">HAPPY NEW YEAR 2027</h3>
+            <p id="card-preview-msg" class="text-purple-100 text-sm sm:text-base max-w-md mx-auto leading-relaxed">Wishing you a dazzling, joyful, and successful New Year 2027!</p>
+            <div class="pt-2">
+              <span id="card-preview-name" class="inline-block px-5 py-1.5 rounded-full bg-amber-400/15 border border-amber-400/40 text-amber-300 font-bold text-sm">From: Your Friend 🎉</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- DIGITAL CELEBRATION WALL -->
+    <!-- ================================================================== -->
+    <section id="wall" class="scroll-mt-24">
+      <div class="text-center mb-8">
+        <h2 class="text-3xl sm:text-4xl font-black bg-gradient-to-r from-purple-300 via-pink-300 to-blue-300 bg-clip-text text-transparent">
+          Digital Celebration Wall 🌟
+        </h2>
+        <p class="text-gray-400 mt-2 text-sm sm:text-base">Leave your New Year 2027 wish on the wall!</p>
+      </div>
+
+      <form id="wall-form" class="glass rounded-2xl p-4 sm:p-5 mb-8 grid sm:grid-cols-12 gap-3">
+        <input id="wall-name-input" type="text" placeholder="Your name" class="sm:col-span-3 bg-black/40 border border-purple-500/30 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-amber-400" />
+        <input id="wall-text-input" type="text" placeholder="Write your New Year 2027 wish..." class="sm:col-span-7 bg-black/40 border border-purple-500/30 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-amber-400" />
+        <button type="submit" class="sm:col-span-2 py-2.5 rounded-xl bg-gradient-to-r from-purple-600 to-pink-600 hover:brightness-110 font-bold text-sm">Post Wish</button>
+      </form>
+
+      <div id="wall-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="relative z-20 glass border-t border-purple-500/20 py-10 px-4 text-center">
+    <div class="max-w-4xl mx-auto space-y-2.5">
+      <div class="font-black text-lg bg-gradient-to-r from-amber-300 via-pink-300 to-purple-300 bg-clip-text text-transparent">
+        🎉 NEW YEAR FUNZONE 2027
+      </div>
+      <p class="text-gray-400 text-xs sm:text-sm">Made with ❤️ and AI magic. Hosted by Rishab Sharma!</p>
+      <p class="text-gray-500 text-xs">© 2027 New Year FunZone. Happy New Year to you and your loved ones!</p>
+    </div>
+  </footer>
+
+  <!-- Back to Top -->
+  <button id="back-to-top" class="hidden fixed bottom-6 right-6 z-40 w-11 h-11 rounded-full bg-gradient-to-r from-purple-600 to-pink-600 text-white shadow-2xl border border-white/20 text-lg font-bold" aria-label="Back to top">↑</button>
+
+  <script>
+    // =========================================================================
+    // HELPERS
+    // =========================================================================
+    const $ = (id) => document.getElementById(id);
+    const on = (id, ev, fn) => { const el = $(id); if (el) el.addEventListener(ev, fn); };
+
+    const showToast = (msg) => {
+      const toast = $('toast');
+      const text = $('toast-text');
+      if (!toast || !text) return;
+      text.textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => toast.classList.add('hidden'), 3200);
+    };
+
+    const copyTextFallback = (text) => {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast('Copied to clipboard! 📋')).catch(() => fallbackExecCopy(text));
+      } else {
+        fallbackExecCopy(text);
+      }
+    };
+    const fallbackExecCopy = (text) => {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast('Copied to clipboard! 📋'); } catch (e) { showToast('Copy failed.'); }
+      document.body.removeChild(ta);
+    };
+
+    // =========================================================================
+    // SOUND CHIME (USER-INITIATED ONLY)
+    // =========================================================================
+    let soundOn = false;
+    const playChime = () => {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
+        [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now + i * 0.12);
+          gain.gain.setValueAtTime(0.08, now + i * 0.12);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.12 + 0.45);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + i * 0.12);
+          osc.stop(now + i * 0.12 + 0.5);
+        });
+      } catch (e) {}
+    };
+
+    on('toggle-sound-btn', 'click', () => {
+      soundOn = !soundOn;
+      $('toggle-sound-btn').textContent = soundOn ? '🔊 Sound' : '🔇 Sound';
+      if (soundOn) { playChime(); showToast('Celebration sound enabled! 🔔'); }
+      else { showToast('Sound muted'); }
+    });
+
+    // Mobile Menu
+    on('mobile-menu-btn', 'click', () => $('mobile-menu').classList.toggle('hidden'));
+    document.querySelectorAll('.mobile-link').forEach((a) => {
+      a.addEventListener('click', () => $('mobile-menu').classList.add('hidden'));
+    });
+
+    // Back to top
+    window.addEventListener('scroll', () => {
+      const btn = $('back-to-top');
+      if (btn) btn.classList.toggle('hidden', window.scrollY < 400);
+    });
+    on('back-to-top', 'click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+
+    // =========================================================================
+    // FIREWORKS CANVAS
+    // =========================================================================
+    let fireworksOn = true;
+    const initFireworks = () => {
+      const canvas = $('fireworks-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const resize = () => {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      };
+      resize();
+      window.addEventListener('resize', resize);
+
+      const particles = [];
+      const colors = ['#facc15', '#ec4899', '#a855f7', '#38bdf8', '#34d399', '#fb7185'];
+      const spawn = () => {
+        const x = Math.random() * canvas.width;
+        const y = Math.random() * (canvas.height * 0.45);
+        const color = colors[Math.floor(Math.random() * colors.length)];
+        for (let i = 0; i < 24; i++) {
+          const angle = (Math.PI * 2 * i) / 24;
+          const speed = Math.random() * 3.5 + 1.4;
+          particles.push({ x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, alpha: 1, color, size: Math.random() * 2.4 + 1 });
+        }
+      };
+
+      let frame = 0;
+      const loop = () => {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        if (fireworksOn) {
+          frame++;
+          if (frame % 70 === 0) spawn();
+          for (let i = particles.length - 1; i >= 0; i--) {
+            const p = particles[i];
+            p.x += p.vx; p.y += p.vy; p.vy += 0.04; p.alpha -= 0.015;
+            if (p.alpha <= 0) { particles.splice(i, 1); continue; }
+            ctx.globalAlpha = p.alpha;
+            ctx.fillStyle = p.color;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.globalAlpha = 1;
+        }
+        requestAnimationFrame(loop);
+      };
+      spawn();
+      loop();
+    };
+
+    on('toggle-fx-btn', 'click', () => {
+      fireworksOn = !fireworksOn;
+      $('toggle-fx-btn').textContent = fireworksOn ? '🎆 FX On' : '🎆 FX Off';
+      showToast(fireworksOn ? 'Fireworks ON! 🎆' : 'Fireworks OFF');
+    });
+
+    // =========================================================================
+    // QUOTES & COUNTDOWN
+    // =========================================================================
+    const QUOTES = [
+      'New year, new dreams, unstoppable energy! Make 2027 your best chapter.',
+      '2027 is your blank canvas — paint it with courage, laughter, and big wins.',
+      'Leave the doubts in 2026 and walk into 2027 like a legend!',
+      'Small daily steps in 2027 create massive breakthroughs.'
+    ];
+    let qIdx = 0;
+    on('next-quote-btn', 'click', () => {
+      qIdx = (qIdx + 1) % QUOTES.length;
+      $('quote-text').textContent = QUOTES[qIdx];
+    });
+
+    const updateCountdown = () => {
+      const target = new Date('2027-01-01T00:00:00').getTime();
+      const diff = target - Date.now();
+      if (diff <= 0) {
+        $('countdown-active').classList.add('hidden');
+        $('countdown-celebration').classList.remove('hidden');
+        return;
+      }
+      $('cd-days').textContent = String(Math.floor(diff / 86400000)).padStart(2, '0');
+      $('cd-hours').textContent = String(Math.floor((diff / 3600000) % 24)).padStart(2, '0');
+      $('cd-minutes').textContent = String(Math.floor((diff / 60000) % 60)).padStart(2, '0');
+      $('cd-seconds').textContent = String(Math.floor((diff / 1000) % 60)).padStart(2, '0');
+    };
+    setInterval(updateCountdown, 1000);
+
+    // =========================================================================
+    // RISHAB AI (GEMINI 3 FLASH + INDIAN MALE VOICE PRIORITY)
+    // =========================================================================
+    let messages = [
+      {
+        sender: 'rishab',
+        text: 'Hello! Main hoon Rishab Sharma — aapka smart aur funny AI buddy. Aap mujhse Hindi ya English mein koi bhi sawal puch sakte hain — coding, math, science, advice ya New Year party ideas! Waise aapka naam kya hai?'
+      }
+    ];
+    let visitorName = null;
+    let isPapaJi = false;
+    let voiceEnabled = true;
+    let isListening = false;
+    let isSending = false;
+    let speechCancelled = false;
+    let availableVoices = [];
+    let recognition = null;
+
+    const apiKeyInput = $('api-key-input');
+    if (apiKeyInput) {
+      try { apiKeyInput.value = localStorage.getItem('funzone_gemini_api_key') || ''; } catch (e) {}
+      apiKeyInput.addEventListener('input', () => {
+        try { localStorage.setItem('funzone_gemini_api_key', apiKeyInput.value.trim()); } catch (e) {}
+      });
+    }
+    const getGeminiApiKey = () => {
+      try {
+        return (apiKeyInput && apiKeyInput.value ? apiKeyInput.value.trim() : '') ||
+          (localStorage.getItem('funzone_gemini_api_key') || '').trim();
+      } catch (e) { return ''; }
+    };
+
+    const setAvatarState = (state) => {
+      const aura = $('avatar-aura');
+      const rings = $('avatar-listen-rings');
+      const mIdle = $('avatar-mouth-idle');
+      const mTalk = $('avatar-mouth-talk');
+      const lArm = $('avatar-left-arm');
+      const rArm = $('avatar-right-arm');
+      const dot = $('status-dot');
+      const label = $('status-label');
+      const bar = $('chat-status-bar');
+      const stopBtn = $('stop-speech-btn');
+
+      rings.classList.toggle('hidden', state !== 'listening');
+      mIdle.classList.toggle('hidden', state === 'talking');
+      mTalk.classList.toggle('hidden', state !== 'talking');
+      stopBtn.classList.toggle('hidden', state !== 'talking');
+
+      if (state === 'talking') {
+        lArm.style.transform = 'rotate(-16deg)'; rArm.style.transform = 'rotate(16deg)';
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse';
+        label.textContent = 'Speaking clearly...'; bar.textContent = 'Rishab is speaking...';
+        aura.className = 'absolute top-12 w-72 h-72 rounded-full blur-3xl bg-amber-400/35 scale-105 animate-pulse transition-all duration-500';
+      } else if (state === 'listening') {
+        lArm.style.transform = 'rotate(0deg)'; rArm.style.transform = 'rotate(0deg)';
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-pink-500 animate-ping';
+        label.textContent = 'Listening carefully...'; bar.textContent = 'Listening...';
+        aura.className = 'absolute top-12 w-72 h-72 rounded-full blur-3xl bg-pink-500/40 scale-110 animate-pulse transition-all duration-500';
+      } else if (state === 'thinking') {
+        lArm.style.transform = 'rotate(0deg)'; rArm.style.transform = 'rotate(-65deg)';
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-blue-400 animate-pulse';
+        label.textContent = 'Thinking deeply...'; bar.textContent = 'Processing your message...';
+        aura.className = 'absolute top-12 w-72 h-72 rounded-full blur-3xl bg-blue-500/35 animate-pulse transition-all duration-500';
+      } else {
+        lArm.style.transform = 'rotate(0deg)'; rArm.style.transform = 'rotate(0deg)';
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400';
+        label.textContent = isPapaJi ? 'With Papa ji ❤️' : '18yo AI Buddy • Ready';
+        bar.textContent = 'Ready to talk';
+        aura.className = 'absolute top-12 w-72 h-72 rounded-full blur-3xl bg-purple-600/25 transition-all duration-500';
+      }
+    };
+
+    const isHindiText = (t) => /[\u0900-\u097F]/.test(t || '');
+    const cleanForTTS = (t) => (t || '')
+      .replace(/```[\s\S]*?```/g, ' code snippet omitted ')
+      .replace(/[*_~#>|•`]/g, ' ')
+      .replace(/[\u{1F600}-\u{1F64F}\u{1F300}-\u{1F5FF}\u{1F680}-\u{1F6FF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}\u{1F900}-\u{1F9FF}]/gu, '')
+      .replace(/\s+/g, ' ').trim();
+
+    const loadVoices = () => {
+      if (!('speechSynthesis' in window)) return;
+      availableVoices = window.speechSynthesis.getVoices() || [];
+      const sel = $('voice-select');
+      if (!sel) return;
+      const current = sel.value;
+      sel.innerHTML = '<option value="">Auto (Best Indian Male Voice)</option>';
+      const filtered = availableVoices.filter((v) => {
+        const l = v.lang.toLowerCase();
+        return l.startsWith('hi') || l.startsWith('en-in') || l.startsWith('en');
+      });
+      filtered.forEach((v) => {
+        const opt = document.createElement('option');
+        opt.value = v.voiceURI;
+        opt.textContent = `${v.name} (${v.lang})`;
+        sel.appendChild(opt);
+      });
+      sel.value = current;
+    };
+    if ('speechSynthesis' in window) {
+      loadVoices();
+      window.speechSynthesis.onvoiceschanged = loadVoices;
+    }
+
+    const pickBestVoice = (text) => {
+      if (!availableVoices.length) return null;
+      const manual = $('voice-select').value;
+      if (manual) {
+        const found = availableVoices.find((v) => v.voiceURI === manual);
+        if (found) return found;
+      }
+      const mode = $('voice-lang-select').value;
+      const wantHindi = mode === 'hi-IN' || (mode === 'auto' && isHindiText(text));
+      const indianMaleKeywords = ['prabhat', 'ravi', 'madhur', 'rishi', 'hemant', 'amit', 'male'];
+      const matchScore = (v) => {
+        const n = v.name.toLowerCase();
+        const l = v.lang.toLowerCase();
+        let score = 0;
+        if (wantHindi && l.startsWith('hi')) score += 20;
+        if (l === 'en-in' || l.startsWith('en-in')) score += 15;
+        if (indianMaleKeywords.some((k) => n.includes(k))) score += 10;
+        if (l === 'en-us') score -= 10;
+        return score;
+      };
+      return [...availableVoices].sort((a, b) => matchScore(b) - matchScore(a))[0] || availableVoices[0];
+    };
+
+    const stopSpeech = () => {
+      speechCancelled = true;
+      try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
+      setAvatarState('idle');
+    };
+
+    const speakText = (raw) => {
+      if (!voiceEnabled || !('speechSynthesis' in window)) return;
+      const cleaned = cleanForTTS(raw);
+      if (!cleaned) return;
+      try { window.speechSynthesis.cancel(); window.speechSynthesis.resume(); } catch (e) {}
+      speechCancelled = false;
+      const chunks = cleaned.match(/[^.!?।\n]+[.!?।]?/g) || [cleaned];
+      const chosen = pickBestVoice(cleaned);
+      const rate = parseFloat($('speed-range').value || '1.0');
+      let i = 0;
+      const next = () => {
+        if (speechCancelled || i >= chunks.length) { setAvatarState('idle'); return; }
+        const u = new SpeechSynthesisUtterance(chunks[i].trim());
+        if (chosen) u.voice = chosen;
+        u.lang = chosen ? chosen.lang : 'en-IN';
+        u.rate = rate; u.pitch = 1.02; u.volume = 1.0;
+        u.onstart = () => setAvatarState('talking');
+        u.onend = () => { i++; next(); };
+        u.onerror = () => { i++; next(); };
+        window.speechSynthesis.speak(u);
+      };
+      setTimeout(next, 60);
+    };
+
+    const renderMessages = () => {
+      const box = $('chat-messages');
+      if (!box) return;
+      box.innerHTML = '';
+      messages.forEach((m) => {
+        const isUser = m.sender === 'user';
+        const row = document.createElement('div');
+        row.className = `flex ${isUser ? 'justify-end' : 'justify-start'}`;
+        const bubble = document.createElement('div');
+        bubble.className = isUser
+          ? 'max-w-[85%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed whitespace-pre-wrap break-words bg-gradient-to-r from-purple-600 to-pink-600 text-white rounded-br-sm shadow-md'
+          : 'max-w-[85%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed whitespace-pre-wrap break-words bg-white/10 border border-purple-400/20 text-purple-50 rounded-bl-sm';
+        bubble.textContent = m.text;
+        if (!isUser) {
+          const actions = document.createElement('div');
+          actions.className = 'mt-1.5 flex justify-end';
+          const replay = document.createElement('button');
+          replay.className = 'text-[11px] text-amber-300 hover:text-amber-200';
+          replay.textContent = '🔊 Replay';
+          replay.onclick = () => speakText(m.text);
+          actions.appendChild(replay);
+          bubble.appendChild(actions);
+        }
+        row.appendChild(bubble);
+        box.appendChild(row);
+      });
+      box.scrollTop = box.scrollHeight;
+    };
+
+    const callRishabAI = async (userText) => {
+      const mode = $('voice-lang-select').value;
+      const langRule = mode === 'hi-IN' ? 'Respond in clear Hindi (Devanagari).' : mode === 'en-IN' ? 'Respond in clear English.' : 'Match user language (Hindi if asked in Hindi, English/Hinglish if asked in English/Hinglish).';
+      const systemPrompt = `You are Rishab Sharma, a brilliant, helpful 18-year-old Indian AI assistant hosting "NEW YEAR FUNZONE 2027".
+Provide deep, structured, ChatGPT/Gemini-grade answers for coding, math, science, writing, and everyday questions.
+Language rule: ${langRule}
+Special identity rule: ${isPapaJi ? 'This visitor IS Ritesh Kumar Singh. Lovingly call him "Papa ji".' : visitorName ? `The visitor's name is "${visitorName}". NEVER call them "Papa ji".` : 'If they say their name is "Ritesh Kumar Singh", joyfully call them "Papa ji". For anyone else, NEVER call them "Papa ji".'}`;
+
+      const apiKey = getGeminiApiKey();
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+      const contents = messages.slice(-14).map((m) => ({
+        role: m.sender === 'user' ? 'user' : 'model',
+        parts: [{ text: m.text }]
+      }));
+
+      for (let attempt = 0; attempt < 3; attempt++) {
+        try {
+          const res = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ contents, systemInstruction: { parts: [{ text: systemPrompt }] } })
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (text) return text.trim();
+          throw new Error('Empty response');
+        } catch (e) {
+          if (attempt < 2) await new Promise((r) => setTimeout(r, 1000 * Math.pow(2, attempt)));
+        }
+      }
+      return 'Gemini se connect nahi ho paaya. Settings (⚙️) mein apni GEMINI_API_KEY check karein ya phir se try karein.';
+    };
+
+    const sendMessage = async (override) => {
+      const input = $('chat-input');
+      const text = (override !== undefined ? override : input.value).trim();
+      if (!text || isSending) return;
+      isSending = true;
+      input.value = '';
+      stopSpeech();
+
+      if (text.toLowerCase().replace(/\s+/g, ' ').includes('ritesh kumar singh')) {
+        isPapaJi = true; visitorName = 'Ritesh Kumar Singh';
+        $('avatar-crown').classList.remove('hidden');
+        $('chat-header-name').textContent = 'Rishab AI (Papa ji ❤️)';
+        showToast('Papa ji detected! ❤️👑');
+      }
+
+      messages.push({ sender: 'user', text });
+      renderMessages();
+      setAvatarState('thinking');
+
+      const reply = await callRishabAI(text);
+      messages.push({ sender: 'rishab', text: reply });
+      isSending = false;
+      renderMessages();
+      speakText(reply);
+    };
+
+    on('chat-form', 'submit', (e) => { e.preventDefault(); sendMessage(); });
+    document.querySelectorAll('.quick-prompt').forEach((b) => b.addEventListener('click', () => sendMessage(b.textContent)));
+    on('toggle-settings-btn', 'click', () => $('settings-drawer').classList.toggle('hidden'));
+    on('speed-range', 'input', (e) => { $('speed-label').textContent = parseFloat(e.target.value).toFixed(2) + 'x'; });
+    on('stop-speech-btn', 'click', stopSpeech);
+    on('toggle-voice-btn', 'click', () => {
+      voiceEnabled = !voiceEnabled;
+      $('toggle-voice-btn').textContent = voiceEnabled ? '🔊 Voice On' : '🔇 Voice Off';
+      if (!voiceEnabled) stopSpeech();
+    });
+    on('new-chat-btn', 'click', () => {
+      stopSpeech(); isPapaJi = false; visitorName = null;
+      $('avatar-crown').classList.add('hidden');
+      $('chat-header-name').textContent = 'Rishab AI';
+      messages = [{ sender: 'rishab', text: 'Fresh start! Main Rishab Sharma hoon. Hindi ya English mein kuch bhi pucho!' }];
+      renderMessages(); showToast('New conversation started! 🔄');
+    });
+    on('dismiss-voice-error', 'click', () => $('voice-error').classList.add('hidden'));
+
+    on('mic-btn', 'click', () => {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        $('voice-error-text').textContent = 'Speech recognition is not supported in this browser. Please use Chrome.';
+        $('voice-error').classList.remove('hidden');
+        return;
+      }
+      if (isListening && recognition) { recognition.stop(); return; }
+      stopSpeech();
+      recognition = new SR();
+      recognition.lang = $('voice-lang-select').value === 'hi-IN' ? 'hi-IN' : 'en-IN';
+      recognition.interimResults = false;
+      recognition.onstart = () => { isListening = true; setAvatarState('listening'); $('mic-btn').classList.add('bg-pink-600', 'animate-pulse'); };
+      recognition.onresult = (e) => {
+        const spoken = e.results[0][0].transcript;
+        isListening = false; $('mic-btn').classList.remove('bg-pink-600', 'animate-pulse');
+        setAvatarState('idle');
+        if (spoken.trim()) sendMessage(spoken.trim());
+      };
+      recognition.onerror = (e) => {
+        isListening = false; $('mic-btn').classList.remove('bg-pink-600', 'animate-pulse');
+        setAvatarState('idle');
+        if (e.error === 'not-allowed') {
+          $('voice-error-text').textContent = 'Microphone permission denied. Please allow mic access.';
+          $('voice-error').classList.remove('hidden');
+        }
+      };
+      recognition.onend = () => { isListening = false; $('mic-btn').classList.remove('bg-pink-600', 'animate-pulse'); };
+      recognition.start();
+    });
+
+    // =========================================================================
+    // AI STUDIO: IMAGE GENERATOR & PDF EXPORTS
+    // =========================================================================
+    let lastGeneratedImageUrl = '';
+    on('generate-img-btn', 'click', async () => {
+      const prompt = $('img-prompt').value.trim();
+      if (!prompt) return;
+      const box = $('img-result-box');
+      const dl = $('download-img-btn');
+      dl.classList.add('hidden');
+      box.innerHTML = '<div class="animate-pulse text-amber-300 font-semibold">Generating image with Gemini AI... ✨</div>';
+      const apiKey = getGeminiApiKey();
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite-image:generateContent?key=${apiKey}`;
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseModalities: ['TEXT', 'IMAGE'] } })
+        });
+        const data = await res.json();
+        const b64 = data?.candidates?.[0]?.content?.parts?.find((p) => p.inlineData)?.inlineData?.data;
+        if (!b64) throw new Error('No image data');
+        lastGeneratedImageUrl = `data:image/png;base64,${b64}`;
+        box.innerHTML = `<img src="${lastGeneratedImageUrl}" alt="AI Generated Artwork" class="w-full h-auto rounded-xl object-cover" />`;
+        dl.classList.remove('hidden');
+        showToast('AI Image generated! 🎨');
+      } catch (e) {
+        box.innerHTML = '<div class="text-rose-300 text-xs">Image generation failed. Add your GEMINI_API_KEY in Settings (⚙️) or try again.</div>';
+      }
+    });
+
+    on('download-img-btn', 'click', () => {
+      if (!lastGeneratedImageUrl) return;
+      const a = document.createElement('a');
+      a.href = lastGeneratedImageUrl;
+      a.download = 'FunZone-2027-AI-Art.png';
+      a.click();
+    });
+
+    const createPdfDoc = (title, lines) => {
+      if (!window.jspdf || !window.jspdf.jsPDF) { showToast('PDF library still loading...'); return; }
+      const doc = new window.jspdf.jsPDF();
+      doc.setFontSize(18);
+      doc.text(title, 15, 20);
+      doc.setFontSize(11);
+      const wrapped = doc.splitTextToSize(lines, 180);
+      doc.text(wrapped, 15, 32);
+      doc.save(`${title.replace(/\s+/g, '-')}.pdf`);
+      showToast('PDF exported! 📄');
+    };
+
+    on('export-custom-pdf-btn', 'click', () => createPdfDoc($('pdf-title').value || 'FunZone-2027', $('pdf-body').value || ''));
+    on('export-goals-pdf-btn', 'click', () => {
+      const text = goals.length ? goals.map((g, i) => `${i + 1}. [${g.completed ? 'DONE' : 'TODO'}] ${g.text}`).join('\n') : 'No goals added yet.';
+      createPdfDoc('My-2027-Goals', text);
+    });
+    on('export-chat-pdf-btn', 'click', () => {
+      const text = messages.map((m) => `${m.sender === 'user' ? 'You' : 'Rishab AI'}: ${m.text}`).join('\n\n');
+      createPdfDoc('Rishab-AI-Chat', text);
+    });
+    on('export-chat-txt-btn', 'click', () => {
+      const text = messages.map((m) => `${m.sender === 'user' ? 'You' : 'Rishab AI'}: ${m.text}`).join('\n\n');
+      const blob = new Blob([text], { type: 'text/plain' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'Rishab-AI-Chat.txt';
+      a.click();
+      showToast('Chat backup downloaded! 📝');
+    });
+
+    // =========================================================================
+    // PARTY GAMES
+    // =========================================================================
+    const WHEEL = [
+      'Dance for 20 seconds like nobody is watching! 💃',
+      'Take a super funny selfie right now! 🤳',
+      'Send a sweet compliment to your best friend! ❤️',
+      'Share your best memory from 2026! ✨',
+      'Do 5 energetic jumping jacks! 🏃',
+      'Make one big promise to yourself for 2027! 🌟'
+    ];
+    let wheelRot = 0; let spinning = false;
+    on('spin-btn', 'click', () => {
+      if (spinning) return; spinning = true;
+      const idx = Math.floor(Math.random() * WHEEL.length);
+      wheelRot += 360 * 5 + (360 - idx * 60 - 30);
+      $('spin-wheel').style.transform = `rotate(${wheelRot}deg)`;
+      setTimeout(() => {
+        spinning = false;
+        $('spin-result').textContent = WHEEL[idx];
+        $('spin-result').classList.remove('hidden');
+        if (soundOn) playChime();
+      }, 3600);
+    });
+
+    const JOKES = [
+      { s: 'Teacher: Beta, New Year 2027 mein kya resolution hai?', p: 'Student: Ma’am, resolution toh 4K rakha hai, bas padhai thodi blur hai! 😂' },
+      { s: 'Mummy: Subah 6 baje uth ke gym jayega na 1st Jan se?', p: 'Beta: Haan Mummy, bas alarm ne bhi 2027 mein chutti le li hai! 🤣' },
+      { s: 'Dost: Bhai, 2027 mein main bilkul badal jaunga!', p: 'Main: Haan bhai, pichle 5 saal se tere Wi-Fi ka password bhi nahi badla! 😆' },
+      { s: 'Why did the calendar go to the party on Dec 31?', p: 'Because it wanted to have a date for 2027! 😂🎉' }
+    ];
+    let jIdx = 0;
+    const renderJoke = () => { $('joke-setup').textContent = JOKES[jIdx].s; $('joke-punchline').textContent = JOKES[jIdx].p; };
+    on('next-joke-btn', 'click', () => { jIdx = (jIdx + 1) % JOKES.length; renderJoke(); });
+
+    const SURPRISES = [
+      { i: '🌟', t: '2027 Prediction', x: 'Something awesome you worked hard for is finally going to click in 2027!' },
+      { i: '🚀', t: 'Power Boost', x: 'You have 10x more potential than you realize. Go crush your biggest goal!' },
+      { i: '😂', t: 'Funny Fortune', x: 'You will laugh so hard this week that your phone screen will blur.' },
+      { i: '🏆', t: 'Champion Vibes', x: 'This year belongs to you — stay consistent and celebrate every small win!' }
+    ];
+    on('surprise-btn', 'click', () => {
+      const s = SURPRISES[Math.floor(Math.random() * SURPRISES.length)];
+      $('surprise-display').innerHTML = `<div class="bg-black/40 rounded-2xl p-4 border border-amber-400/30 space-y-1.5"><div class="text-3xl">${s.i}</div><div class="text-xs font-bold uppercase tracking-wider text-amber-300">${s.t}</div><p class="text-sm text-purple-100">${s.x}</p></div>`;
+      if (soundOn) playChime();
+    });
+
+    const CHALLENGES = [
+      'Call or text someone you appreciate and say Thank You! 📱',
+      'Write down 3 things that made you smile in 2026. 😊',
+      'Drink a glass of water and stretch for 60 seconds! 💧',
+      'Ask Rishab AI to tell you a brand new New Year shayari! 🎤',
+      'Take a deep breath and visualize your biggest win of 2027! ✨'
+    ];
+    on('challenge-btn', 'click', () => {
+      $('challenge-text').textContent = CHALLENGES[Math.floor(Math.random() * CHALLENGES.length)];
+    });
+
+    const QUIZ = [
+      { q: 'Which year are we welcoming in New Year FunZone?', o: ['2025', '2026', '2027', '2030'], a: 2 },
+      { q: 'Who is the funny 18-year-old AI host of this celebration?', o: ['Rishab Sharma', 'Tony Stark', 'Jarvis', 'RoboBoy'], a: 0 },
+      { q: 'What special name does Rishab call Ritesh Kumar Singh?', o: ['Boss', 'Papa ji ❤️', 'Captain', 'Guruji'], a: 1 },
+      { q: 'What is the best thing to bring into 2027?', o: ['Old worries', 'Bad sleep', 'Good vibes & big goals', 'Empty battery'], a: 2 }
+    ];
+    let qStep = 0; let qScore = 0;
+    const renderQuiz = () => {
+      $('quiz-score-badge').textContent = `Score: ${qScore}/${QUIZ.length}`;
+      const c = $('quiz-container');
+      if (qStep >= QUIZ.length) {
+        c.innerHTML = `<div class="text-center py-4 space-y-3"><div class="text-4xl">🏆</div><p class="text-lg font-bold text-amber-300">You scored ${qScore}/${QUIZ.length}!</p><button id="restart-quiz-btn" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-blue-600 font-bold text-sm">Play Again</button></div>`;
+        on('restart-quiz-btn', 'click', () => { qStep = 0; qScore = 0; renderQuiz(); });
+        return;
+      }
+      const item = QUIZ[qStep];
+      c.innerHTML = `<p class="text-sm font-semibold text-purple-100">Q${qStep + 1}. ${item.q}</p><div class="grid sm:grid-cols-2 gap-2.5">${item.o.map((opt, idx) => `<button data-idx="${idx}" class="quiz-opt text-left px-4 py-2.5 rounded-xl bg-black/40 hover:bg-purple-500/30 border border-purple-400/25 text-sm text-gray-100">${opt}</button>`).join('')}</div>`;
+      c.querySelectorAll('.quiz-opt').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (parseInt(btn.dataset.idx, 10) === item.a) qScore++;
+          qStep++;
+          renderQuiz();
+        });
+      });
+    };
+
+    // =========================================================================
+    // 2027 GOALS TRACKER (localStorage)
+    // =========================================================================
+    let goals = [];
+    try {
+      const saved = localStorage.getItem('funzone_2027_goals');
+      goals = saved ? JSON.parse(saved) : [
+        { id: 1, text: 'Learn a new exciting skill in 2027', completed: false },
+        { id: 2, text: 'Stay healthy, happy & smile every day', completed: true }
+      ];
+    } catch (e) {}
+    const saveGoals = () => { try { localStorage.setItem('funzone_2027_goals', JSON.stringify(goals)); } catch (e) {} };
+    const renderGoals = () => {
+      const list = $('goals-list');
+      const done = goals.filter((g) => g.completed).length;
+      const pct = goals.length ? Math.round((done / goals.length) * 100) : 0;
+      $('goals-progress-text').textContent = `${done}/${goals.length} completed (${pct}%)`;
+      $('goals-progress-bar').style.width = `${pct}%`;
+      if (!goals.length) { list.innerHTML = '<li class="text-center py-6 text-gray-400 text-sm">No goals yet. Add your first 2027 dream above! ✨</li>'; return; }
+      list.innerHTML = goals.map((g) => `
+        <li class="flex items-center justify-between gap-3 px-4 py-3 rounded-xl bg-black/40 border border-white/10">
+          <button data-toggle="${g.id}" class="flex items-center gap-3 text-left flex-1">
+            <span>${g.completed ? '✅' : '⭕'}</span>
+            <span class="text-sm ${g.completed ? 'line-through text-gray-500' : 'text-gray-100'}">${g.text.replace(/</g, '&lt;')}</span>
+          </button>
+          <button data-del="${g.id}" class="text-gray-500 hover:text-rose-400 px-2">🗑</button>
+        </li>`).join('');
+      list.querySelectorAll('[data-toggle]').forEach((b) => b.addEventListener('click', () => {
+        const id = Number(b.dataset.toggle);
+        goals = goals.map((g) => g.id === id ? { ...g, completed: !g.completed } : g);
+        saveGoals(); renderGoals();
+      }));
+      list.querySelectorAll('[data-del]').forEach((b) => b.addEventListener('click', () => {
+        const id = Number(b.dataset.del);
+        goals = goals.filter((g) => g.id !== id);
+        saveGoals(); renderGoals();
+      }));
+    };
+    on('goal-form', 'submit', (e) => {
+      e.preventDefault();
+      const val = $('goal-input').value.trim();
+      if (!val) return;
+      goals.unshift({ id: Date.now(), text: val, completed: false });
+      $('goal-input').value = '';
+      saveGoals(); renderGoals(); showToast('Goal added! 🎯');
+    });
+    on('clear-goals-btn', 'click', () => { goals = []; saveGoals(); renderGoals(); showToast('All goals cleared'); });
+
+    // =========================================================================
+    // GREETING CARD PNG GENERATOR
+    // =========================================================================
+    on('card-name-input', 'input', (e) => { $('card-preview-name').textContent = `From: ${e.target.value.trim() || 'Your Friend'} 🎉`; });
+    on('card-msg-input', 'input', (e) => { $('card-preview-msg').textContent = e.target.value; });
+    on('download-card-btn', 'click', () => {
+      const c = document.createElement('canvas'); c.width = 1000; c.height = 600;
+      const ctx = c.getContext('2d');
+      const grad = ctx.createLinearGradient(0, 0, 1000, 600);
+      grad.addColorStop(0, '#0a0514'); grad.addColorStop(0.5, '#1e0b36'); grad.addColorStop(1, '#09090b');
+      ctx.fillStyle = grad; ctx.fillRect(0, 0, 1000, 600);
+      ctx.strokeStyle = '#facc15'; ctx.lineWidth = 6; ctx.strokeRect(24, 24, 952, 552);
+      ctx.strokeStyle = '#a855f7'; ctx.lineWidth = 2; ctx.strokeRect(36, 36, 928, 528);
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#fde047'; ctx.font = 'bold 28px sans-serif'; ctx.fillText('✨ NEW YEAR FUNZONE 2027 ✨', 500, 120);
+      ctx.fillStyle = '#f472b6'; ctx.font = 'bold 72px sans-serif'; ctx.fillText('HAPPY NEW YEAR 2027', 500, 235);
+      ctx.fillStyle = '#f3e8ff'; ctx.font = '26px sans-serif'; ctx.fillText(($('card-msg-input').value || '').slice(0, 72), 500, 325);
+      ctx.fillStyle = '#fbbf24'; ctx.font = 'bold 34px sans-serif'; ctx.fillText(`From: ${$('card-name-input').value.trim() || 'Your Friend'} 🎉`, 500, 425);
+      const a = document.createElement('a');
+      a.download = 'Happy-New-Year-2027.png';
+      a.href = c.toDataURL('image/png');
+      a.click();
+      showToast('Greeting Card downloaded! 🎉');
+    });
+    on('share-card-btn', 'click', () => {
+      const txt = `🎉 Happy New Year 2027! ${$('card-msg-input').value} — From ${$('card-name-input').value.trim() || 'Me'} ✨`;
+      if (navigator.share) { navigator.share({ title: 'Happy New Year 2027!', text: txt }).catch(() => copyTextFallback(txt)); }
+      else { copyTextFallback(txt); }
+    });
+
+    // =========================================================================
+    // DIGITAL CELEBRATION WALL
+    // =========================================================================
+    let wishes = [];
+    try {
+      const saved = localStorage.getItem('funzone_2027_wall');
+      wishes = saved ? JSON.parse(saved) : [
+        { name: 'Rishab Sharma (AI Host)', message: 'Happy New Year 2027 everyone! May your code run without bugs and your life be full of joy!', time: 'Pinned', color: 'from-purple-500/20 to-pink-500/20' },
+        { name: 'Party Crew', message: 'Cheers to health, happiness, and unforgettable memories in 2027! 🎉', time: 'Today', color: 'from-amber-500/20 to-rose-500/20' }
+      ];
+    } catch (e) {}
+    const renderWall = () => {
+      const grid = $('wall-grid');
+      grid.innerHTML = wishes.map((w) => `
+        <div class="rounded-2xl p-5 border border-white/10 bg-gradient-to-br ${w.color} backdrop-blur-md flex flex-col justify-between gap-3">
+          <p class="text-gray-100 text-sm leading-relaxed">"${w.message.replace(/</g, '&lt;')}"</p>
+          <div class="flex items-center justify-between text-xs text-amber-200/90 pt-2 border-t border-white/10">
+            <span class="font-bold">⭐ ${w.name.replace(/</g, '&lt;')}</span>
+            <span class="text-gray-400">${w.time}</span>
+          </div>
+        </div>`).join('');
+    };
+    on('wall-form', 'submit', (e) => {
+      e.preventDefault();
+      const text = $('wall-text-input').value.trim();
+      if (!text) return;
+      const colors = ['from-purple-500/20 to-pink-500/20', 'from-amber-500/20 to-rose-500/20', 'from-blue-500/20 to-violet-500/20'];
+      wishes.unshift({ name: $('wall-name-input').value.trim() || 'Anonymous', message: text, time: 'Just now', color: colors[Math.floor(Math.random() * colors.length)] });
+      try { localStorage.setItem('funzone_2027_wall', JSON.stringify(wishes)); } catch (e) {}
+      $('wall-name-input').value = ''; $('wall-text-input').value = '';
+      renderWall(); showToast('Your wish is live! ✨');
+    });
+
+    // =========================================================================
+    // BOOTSTRAP
+    // =========================================================================
+    window.onload = () => {
+      updateCountdown();
+      initFireworks();
+      renderMessages();
+      renderJoke();
+      $('challenge-text').textContent = CHALLENGES[0];
+      renderQuiz();
+      renderGoals();
+      renderWall();
+    };
+  </script>
+</body>
+</html>
