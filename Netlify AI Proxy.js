@@ -3,22 +3,22 @@
 // Endpoint: /.netlify/functions/chat
 
 exports.handler = async (event) => {
+  const headers = {
+    'Content-Type': 'application/json',
+    'Access-Control-Allow-Origin': '*',
+    'Access-Control-Allow-Headers': 'Content-Type',
+    'Access-Control-Allow-Methods': 'POST, OPTIONS'
+  };
+
   // Handle CORS preflight
   if (event.httpMethod === 'OPTIONS') {
-    return {
-      statusCode: 200,
-      headers: {
-        'Access-Control-Allow-Origin': '*',
-        'Access-Control-Allow-Headers': 'Content-Type',
-        'Access-Control-Allow-Methods': 'POST, OPTIONS'
-      },
-      body: ''
-    };
+    return { statusCode: 200, headers, body: '' };
   }
 
   if (event.httpMethod !== 'POST') {
     return {
       statusCode: 405,
+      headers,
       body: JSON.stringify({ error: 'Method Not Allowed' })
     };
   }
@@ -27,7 +27,8 @@ exports.handler = async (event) => {
   if (!apiKey) {
     return {
       statusCode: 500,
-      body: JSON.stringify({ error: 'GEMINI_API_KEY is not configured on Netlify.' })
+      headers,
+      body: JSON.stringify({ error: 'GEMINI_API_KEY is NOT set in Netlify Environment Variables. Add it and Redeploy.' })
     };
   }
 
@@ -38,11 +39,12 @@ exports.handler = async (event) => {
     if (!contents || !Array.isArray(contents)) {
       return {
         statusCode: 400,
-        body: JSON.stringify({ error: 'Invalid request body.' })
+        headers,
+        body: JSON.stringify({ error: 'Invalid request body: contents array is required.' })
       };
     }
 
-    const model = process.env.GEMINI_MODEL || 'gemini-3-flash-preview';
+    const model = process.env.GEMINI_MODEL || 'gemini-2.0-flash';
     const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
 
     const response = await fetch(apiUrl, {
@@ -56,24 +58,23 @@ exports.handler = async (event) => {
     if (!response.ok) {
       return {
         statusCode: response.status,
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ error: data?.error?.message || 'Gemini API error' })
+        headers,
+        body: JSON.stringify({
+          error: data?.error?.message || `Gemini API returned HTTP ${response.status} for model "${model}"`
+        })
       };
     }
 
     return {
       statusCode: 200,
-      headers: {
-        'Content-Type': 'application/json',
-        'Access-Control-Allow-Origin': '*'
-      },
+      headers,
       body: JSON.stringify(data)
     };
   } catch (err) {
     return {
       statusCode: 500,
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ error: err.message || 'Server error' })
+      headers,
+      body: JSON.stringify({ error: err.message || 'Server error inside Netlify Function' })
     };
   }
 };

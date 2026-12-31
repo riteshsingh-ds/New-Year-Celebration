@@ -1004,26 +1004,30 @@ Special identity rule: ${isPapaJi ? 'This visitor IS Ritesh Kumar Singh. Lovingl
 
       // If visitor didn't enter a personal key, use the secure Netlify Function (/.netlify/functions/chat)
       const apiUrl = apiKey
-        ? `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`
+        ? `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`
         : '/.netlify/functions/chat';
 
-      for (let attempt = 0; attempt < 3; attempt++) {
+      let lastError = '';
+      for (let attempt = 0; attempt < 2; attempt++) {
         try {
           const res = await fetch(apiUrl, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ contents, systemInstruction: { parts: [{ text: systemPrompt }] } })
           });
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          const data = await res.json();
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) {
+            throw new Error(data?.error?.message || data?.error || `HTTP ${res.status}`);
+          }
           const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
           if (text) return text.trim();
-          throw new Error('Empty response');
+          throw new Error('Empty response from Gemini');
         } catch (e) {
-          if (attempt < 2) await new Promise((r) => setTimeout(r, 1000 * Math.pow(2, attempt)));
+          lastError = e.message || String(e);
+          if (attempt < 1) await new Promise((r) => setTimeout(r, 800));
         }
       }
-      return 'Gemini se connect nahi ho paaya. Please try again in a moment.';
+      return `Gemini connection error: ${lastError}`;
     };
 
     const sendMessage = async (override) => {
