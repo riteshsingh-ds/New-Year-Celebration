@@ -997,11 +997,15 @@ Language rule: ${langRule}
 Special identity rule: ${isPapaJi ? 'This visitor IS Ritesh Kumar Singh. Lovingly call him "Papa ji".' : visitorName ? `The visitor's name is "${visitorName}". NEVER call them "Papa ji".` : 'If they say their name is "Ritesh Kumar Singh", joyfully call them "Papa ji". For anyone else, NEVER call them "Papa ji".'}`;
 
       const apiKey = getGeminiApiKey();
-      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
       const contents = messages.slice(-14).map((m) => ({
         role: m.sender === 'user' ? 'user' : 'model',
         parts: [{ text: m.text }]
       }));
+
+      // If visitor didn't enter a personal key, use the secure Netlify Function (/.netlify/functions/chat)
+      const apiUrl = apiKey
+        ? `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`
+        : '/.netlify/functions/chat';
 
       for (let attempt = 0; attempt < 3; attempt++) {
         try {
@@ -1019,7 +1023,7 @@ Special identity rule: ${isPapaJi ? 'This visitor IS Ritesh Kumar Singh. Lovingl
           if (attempt < 2) await new Promise((r) => setTimeout(r, 1000 * Math.pow(2, attempt)));
         }
       }
-      return 'Gemini se connect nahi ho paaya. Settings (⚙️) mein apni GEMINI_API_KEY check karein ya phir se try karein.';
+      return 'Gemini se connect nahi ho paaya. Please try again in a moment.';
     };
 
     const sendMessage = async (override) => {
